@@ -13,7 +13,8 @@
   "devDependencies": {
     "csv-parse": "^7.0.3",
     "fflate": "^0.8.4",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.1"
   },
   "dependencies": {
     "gtfs-realtime-bindings": "^3.0.0"
