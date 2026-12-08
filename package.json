@@ -14,5 +14,8 @@
     "csv-parse": "^7.0.3",
     "fflate": "^0.8.4",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "gtfs-realtime-bindings": "^3.0.0"
   }
 }
