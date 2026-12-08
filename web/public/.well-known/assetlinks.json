@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.blanchelagoat.astucelive",
+      "sha256_cert_fingerprints": [
+        "1D:5C:AD:F9:D0:C0:39:01:1F:6B:AC:EA:67:EF:71:10:CF:BD:FC:36:E5:CF:D9:E5:39:AF:7E:5A:D1:9B:62:14"
+      ]
+    }
+  }
+]

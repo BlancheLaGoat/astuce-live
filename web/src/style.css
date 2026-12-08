@@ -53,3 +53,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; color: var(--fg); backgr
 .chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; flex-shrink: 0; }
 .chip { border: 2px solid transparent; border-radius: 9px; background: #f0f0f3; padding: 2px; font-size: 13px; cursor: pointer; white-space: nowrap; }
 .chip.on { border-color: #1c1c1e; }
+.apk-update { position: fixed; left: 10px; right: 10px; top: calc(env(safe-area-inset-top) + 60px); z-index: 15; display: flex; align-items: center; gap: 10px;
+  background: #1c1c1e; color: #fff; padding: 10px 12px; border-radius: 12px; font-size: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+.apk-update span { flex: 1; }
+.apk-update a { color: #fff; font-weight: 700; }
+.apk-update .icon { color: #fff; font-size: 16px; }
