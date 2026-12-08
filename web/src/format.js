@@ -21,3 +21,6 @@ export function ageLabel(tsS, nowMs) {
 }
 
 export const isStale = (fetchedAtMs, nowMs) => nowMs - fetchedAtMs > 120_000;
+
+/** Age reference of an API response: the older of the Worker fetch time and the feed's own timestamp. */
+export const dataTimeMs = ({ fetchedAt, feedTs }) => (feedTs ? Math.min(fetchedAt, feedTs * 1000) : fetchedAt);

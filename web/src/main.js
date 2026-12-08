@@ -6,7 +6,7 @@ import { createStopPanel } from './stopPanel.js';
 import { createMap } from './map.js';
 import { prepareLine } from './geometry.js';
 import { Animator } from './animator.js';
-import { occupancyLabel, ageLabel, isStale } from './format.js';
+import { occupancyLabel, ageLabel, isStale, dataTimeMs } from './format.js';
 import { el, badge } from './dom.js';
 
 const POLL_MS = 20_000;
@@ -28,7 +28,7 @@ const ui = await createMap(document.getElementById('map'), data, {
   onVehicleClick: (id) => { selected = id; renderPopup(); },
 });
 const panel = createStopPanel(document.getElementById('panel'), {
-  stops: data.stops, routes: data.routes, getDepartures, onSelect: (lngLat) => ui.flyTo(lngLat),
+  stops: data.stops, routes: data.routes, trips: data.trips, getDepartures, onSelect: (lngLat) => ui.flyTo(lngLat),
 });
 createAlertsBanner(document.getElementById('alerts'), { getAlerts, routes: data.routes });
 window.astuce = { data, ui }; // debug handle
@@ -64,7 +64,7 @@ function renderStatus() {
 async function refreshVehicles() {
   try {
     const r = await getVehicles();
-    vehiclesFetchedAt = r.fetchedAt;
+    vehiclesFetchedAt = dataTimeMs(r);
     vehiclesFailed = r.stale;
     animator.update(r.vehicles.map(toItem), performance.now());
     if (selected && ui.popupOpen()) renderPopup();

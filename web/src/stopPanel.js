@@ -1,6 +1,6 @@
 import { el, badge } from './dom.js';
 import { loadFavs, toggleFav, isFav } from './favorites.js';
-import { minutesUntil, isStale, ageLabel } from './format.js';
+import { minutesUntil, isStale, ageLabel, dataTimeMs } from './format.js';
 
 const REFRESH_MS = 20_000;
 const fill = (node, ...kids) => node.replaceChildren(...kids.flat().filter((k) => k != null && k !== false && k !== ''));
@@ -20,9 +20,10 @@ export function searchStops(stops, query, limit = 10) {
   return scored.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, limit).map((x) => x[2]);
 }
 
-export function groupDepartures(deps, routes) {
+export function groupDepartures(deps, routes, trips = {}) {
   const groups = new Map();
-  for (const d of deps) {
+  for (const raw of deps) {
+    const d = { ...raw, headsign: raw.headsign ?? trips[raw.tripId]?.[1] ?? '' };
     const key = `${d.routeId}|${d.headsign}`;
     let g = groups.get(key);
     if (!g) {
@@ -35,7 +36,7 @@ export function groupDepartures(deps, routes) {
   return [...groups.values()];
 }
 
-export function createStopPanel(root, { stops, routes, getDepartures, onSelect }) {
+export function createStopPanel(root, { stops, routes, trips, getDepartures, onSelect }) {
   const byId = new Map(stops.map((s) => [s.id, s]));
   let current = null; // station id
   let timer = null;
@@ -73,7 +74,7 @@ export function createStopPanel(root, { stops, routes, getDepartures, onSelect }
     if (!lastDeps) content = el('div', { class: 'muted pad' }, 'Chargement…');
     else if (lastDeps.error) content = el('div', { class: 'muted pad' }, 'Impossible de charger les passages.');
     else {
-      const groups = groupDepartures(lastDeps.departures, routes);
+      const groups = groupDepartures(lastDeps.departures, routes, trips);
       content = groups.length
         ? el('ul', { class: 'deps' }, groups.map((g) => el('li', {},
             badge({ short: g.short, color: g.color, text: g.text }),
@@ -81,9 +82,10 @@ export function createStopPanel(root, { stops, routes, getDepartures, onSelect }
             el('span', { class: 'times' }, g.times.map((t) => minutesUntil(t, now)).join(', ')))))
         : el('div', { class: 'muted pad' }, 'Pas d’info temps réel pour cet arrêt dans l’heure.');
     }
-    const stale = lastDeps?.fetchedAt && (lastDeps.stale || isStale(lastDeps.fetchedAt, now));
+    const dataMs = lastDeps?.fetchedAt && dataTimeMs(lastDeps);
+    const stale = dataMs && (lastDeps.stale || isStale(dataMs, now));
     fill(body, head, content,
-      stale && el('div', { class: 'warn' }, `Données ${ageLabel(lastDeps.fetchedAt / 1000, now).replace('il y a', "d'il y a")}`));
+      stale && el('div', { class: 'warn' }, `Données ${ageLabel(dataMs / 1000, now).replace('il y a', "d'il y a")}`));
   }
 
   async function refresh() {

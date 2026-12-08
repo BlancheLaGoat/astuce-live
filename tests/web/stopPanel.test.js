@@ -26,3 +26,8 @@ test('groupDepartures groups by route+headsign, keeps order, 3 times max', () =>
     { routeId: 'R2', short: 'T2', color: '#008F5B', text: '#FFFFFF', headsign: 'Tamarelle', times: [100, 200, 300] },
     { routeId: 'F1', short: 'F1', color: '#E5007D', text: '#FFFFFF', headsign: 'Stade', times: [150] }]);
 });
+
+test('groupDepartures resolves headsign from trips when missing', () => {
+  const routes = { R2: { short: 'T2', color: '#0f0', text: '#fff' } };
+  expect(groupDepartures([{ tripId: 't1', routeId: 'R2', time: 100 }], routes, { t1: ['R2', 'Tamarelle', 's'] })[0].headsign).toBe('Tamarelle');
+});

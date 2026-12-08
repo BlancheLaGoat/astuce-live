@@ -47,15 +47,15 @@ export function indexTripUpdates(feed) {
   return out;
 }
 
-export function departuresForStation(tus, quays, trips, nowS, { windowS = 3600, max = 20 } = {}) {
+/** Departures (not terminus arrivals) at the given quays; headsign is resolved by the client from trips.json. */
+export function departuresForStation(tus, quays, nowS, { windowS = 3600, max = 20 } = {}) {
   const set = new Set(quays);
   const out = [];
   for (const tu of tus) {
     for (const s of tu.stops) {
-      if (!set.has(s.stopId) || (s.last && !s.hasDeparture)) continue;
+      if (!set.has(s.stopId) || s.last) continue; // last stop of the trip = arrival at terminus
       if (s.time < nowS - 30 || s.time > nowS + windowS) continue;
-      const trip = trips[tu.tripId];
-      out.push({ tripId: tu.tripId, routeId: tu.routeId ?? trip?.[0] ?? null, headsign: trip?.[1] ?? '', time: s.time, stopId: s.stopId });
+      out.push({ tripId: tu.tripId, routeId: tu.routeId, time: s.time, stopId: s.stopId });
     }
   }
   return out.sort((a, b) => a.time - b.time).slice(0, max);
@@ -89,16 +89,24 @@ export function normalizeAlerts(feed, nowS) {
   return out;
 }
 
-const ENTITIES = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'" };
+const ENTITIES = {
+  nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'",
+  eacute: 'é', egrave: 'è', ecirc: 'ê', euml: 'ë', Eacute: 'É', Egrave: 'È', Ecirc: 'Ê',
+  agrave: 'à', acirc: 'â', Agrave: 'À', ccedil: 'ç', Ccedil: 'Ç', icirc: 'î', iuml: 'ï',
+  ocirc: 'ô', ouml: 'ö', ugrave: 'ù', ucirc: 'û', uuml: 'ü', oelig: 'œ', OElig: 'Œ',
+  rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', laquo: '«', raquo: '»', hellip: '…',
+  ndash: '–', mdash: '—', euro: '€', deg: '°', middot: '·', bull: '•',
+};
+const codePoint = (cp) => (Number.isInteger(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : '');
 
 export function stripHtml(html) {
   return String(html ?? '')
     .replace(/<li[^>]*>/gi, '\n• ')
     .replace(/<br\s*\/?>|<\/(p|li|div|h\d|ul|ol)>/gi, '\n')
     .replace(/<[^>]*>/g, '')
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
-    .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n.toLowerCase()] ?? m)
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => codePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => codePoint(Number(d)))
+    .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n] ?? ENTITIES[n.toLowerCase()] ?? m)
     .replace(/[ \t ]+/g, ' ')
     .split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
 }

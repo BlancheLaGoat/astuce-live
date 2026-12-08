@@ -40,22 +40,29 @@ test('indexTripUpdates drops SKIPPED stops and CANCELED trips', () => {
 
 const trips = { T1: ['R', 'Tamarelle', 'S'], T2: ['R', 'Boulingrin', 'S'] };
 
-test('departuresForStation filters window and quays, sorts, adds headsign', () => {
-  const d = departuresForStation(indexTripUpdates(tuFeed()), ['Q1', 'Q2'], trips, 1000);
+test('departuresForStation filters window and quays, sorts (headsign resolved client-side)', () => {
+  const d = departuresForStation(indexTripUpdates(tuFeed()), ['Q1', 'Q2'], 1000);
   expect(d).toEqual([
-    { tripId: 'T1', routeId: 'R', headsign: 'Tamarelle', time: 980, stopId: 'Q2' },
-    { tripId: 'T2', routeId: 'R', headsign: 'Boulingrin', time: 2000, stopId: 'Q1' }]);
+    { tripId: 'T1', routeId: 'R', time: 980, stopId: 'Q2' },
+    { tripId: 'T2', routeId: 'R', time: 2000, stopId: 'Q1' }]);
 });
 
 test('departuresForStation excludes terminus arrival (last && !hasDeparture)', () => {
-  expect(departuresForStation(indexTripUpdates(tuFeed()), ['END'], trips, 1000)).toEqual([]);
+  expect(departuresForStation(indexTripUpdates(tuFeed()), ['END'], 1000)).toEqual([]);
+});
+
+test('departuresForStation excludes terminus even when the producer sends a departure there', () => {
+  const tus = [{ tripId: 'X', routeId: 'R', stops: [
+    { stopId: 'A', time: 1100, last: false, hasDeparture: true },
+    { stopId: 'END', time: 1200, last: true, hasDeparture: true }] }];
+  expect(departuresForStation(tus, ['END'], 1000)).toEqual([]);
+  expect(departuresForStation(tus, ['A'], 1000)).toHaveLength(1);
 });
 
 test('departuresForStation caps at max', () => {
   const tus = Array.from({ length: 30 }, (_, i) => ({ tripId: 'X' + i, routeId: 'R', stops: [{ stopId: 'Q', time: 1000 + i, last: false, hasDeparture: true }] }));
-  const d = departuresForStation(tus, ['Q'], {}, 1000, { max: 20 });
+  const d = departuresForStation(tus, ['Q'], 1000, { max: 20 });
   expect(d).toHaveLength(20);
-  expect(d[0].headsign).toBe('');
 });
 
 test('normalizeAlerts keeps only active, picks fr translation', () => {
@@ -74,3 +81,11 @@ test('normalizeAlerts keeps only active, picks fr translation', () => {
 test('stripHtml', () =>
   expect(stripHtml('<p><b>Du lundi</b>&nbsp;16</p><ul><li>Travaux &amp; déviation</li></ul><img src="x">'))
     .toBe('Du lundi 16\n• Travaux & déviation'));
+
+test('stripHtml decodes common French entities', () =>
+  expect(stripHtml('Arr&ecirc;t d&eacute;plac&eacute; &agrave; l&rsquo;&eacute;cole &laquo;&nbsp;Nord&nbsp;&raquo; &hellip; 2&euro;'))
+    .toBe('Arrêt déplacé à l’école « Nord » … 2€'));
+
+test('stripHtml does not throw on out-of-range numeric entities', () =>
+  expect(stripHtml('a&#99999999;b&#x110000;c&#233;')).toBe('abcé'));
+

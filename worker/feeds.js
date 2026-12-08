@@ -11,11 +11,13 @@ export const URLS = {
   ],
 };
 
-async function fetchFirst(urls) {
+/** First URL answering 200 with a non-empty body within timeoutMs; otherwise throws the last error. */
+export async function fetchFirst(urls, { timeoutMs = 8000 } = {}) {
   let lastErr;
   for (const url of urls) {
     try {
-      const res = await fetch(url, { headers: { 'user-agent': 'astuce-live (personal PWA)' } });
+      const signal = AbortSignal.timeout(timeoutMs);
+      const res = await fetch(url, { headers: { 'user-agent': 'astuce-live (personal PWA)' }, signal });
       const buf = new Uint8Array(await res.arrayBuffer());
       if (res.status === 200 && buf.length > 0) return buf;
       lastErr = new Error(`${url}: status ${res.status}, ${buf.length} bytes`);
