@@ -1,6 +1,7 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
-import { getStatic, getVehicles, getDepartures } from './api.js';
+import { getStatic, getVehicles, getDepartures, getAlerts } from './api.js';
+import { createAlertsBanner } from './alerts.js';
 import { createStopPanel } from './stopPanel.js';
 import { createMap } from './map.js';
 import { prepareLine } from './geometry.js';
@@ -29,6 +30,7 @@ const ui = await createMap(document.getElementById('map'), data, {
 const panel = createStopPanel(document.getElementById('panel'), {
   stops: data.stops, routes: data.routes, getDepartures, onSelect: (lngLat) => ui.flyTo(lngLat),
 });
+createAlertsBanner(document.getElementById('alerts'), { getAlerts, routes: data.routes });
 window.astuce = { data, ui }; // debug handle
 
 function toItem(v) {
