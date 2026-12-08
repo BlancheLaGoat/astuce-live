@@ -8,12 +8,15 @@
     "dev:worker": "wrangler dev",
     "build": "vite build",
     "deploy": "npm run build && wrangler deploy",
-    "test": "vitest run"
+    "test": "vitest run",
+    "icons": "pwa-assets-generator"
   },
   "devDependencies": {
+    "@vite-pwa/assets-generator": "^2.0.0",
     "csv-parse": "^7.0.3",
     "fflate": "^0.8.4",
     "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
     "wrangler": "^4.171.1"
   },
