@@ -1,6 +1,7 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
-import { getStatic, getVehicles } from './api.js';
+import { getStatic, getVehicles, getDepartures } from './api.js';
+import { createStopPanel } from './stopPanel.js';
 import { createMap } from './map.js';
 import { prepareLine } from './geometry.js';
 import { Animator } from './animator.js';
@@ -22,10 +23,13 @@ let vehiclesFetchedAt = null;
 let vehiclesFailed = false;
 
 const ui = await createMap(document.getElementById('map'), data, {
-  onStopClick: (id) => window.dispatchEvent(new CustomEvent('stop-click', { detail: id })),
+  onStopClick: (id) => panel.open(id),
   onVehicleClick: (id) => { selected = id; renderPopup(); },
 });
-window.astuce = { data, ui }; // shared with the panels
+const panel = createStopPanel(document.getElementById('panel'), {
+  stops: data.stops, routes: data.routes, getDepartures, onSelect: (lngLat) => ui.flyTo(lngLat),
+});
+window.astuce = { data, ui }; // debug handle
 
 function toItem(v) {
   const trip = data.trips[v.tripId];
