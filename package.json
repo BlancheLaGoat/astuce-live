@@ -1,0 +1,18 @@
+{
+  "name": "astuce-live",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gtfs": "node scripts/build-gtfs.mjs",
+    "dev": "vite",
+    "dev:worker": "wrangler dev",
+    "build": "vite build",
+    "deploy": "npm run build && wrangler deploy",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "csv-parse": "^7.0.3",
+    "fflate": "^0.8.4",
+    "vitest": "^5.1.2"
+  }
+}
