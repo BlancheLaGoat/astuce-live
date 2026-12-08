@@ -1,0 +1,27 @@
+{
+  "name": "astuce-live",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gtfs": "node scripts/build-gtfs.mjs",
+    "dev": "vite",
+    "dev:worker": "wrangler dev",
+    "build": "vite build",
+    "deploy": "npm run build && wrangler deploy",
+    "test": "vitest run",
+    "icons": "pwa-assets-generator"
+  },
+  "devDependencies": {
+    "@vite-pwa/assets-generator": "^2.0.0",
+    "csv-parse": "^7.0.3",
+    "fflate": "^0.8.4",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.1"
+  },
+  "dependencies": {
+    "gtfs-realtime-bindings": "^3.0.0",
+    "maplibre-gl": "^6.21.0"
+  }
+}
