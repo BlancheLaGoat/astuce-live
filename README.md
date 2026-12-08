@@ -34,3 +34,21 @@ le nouveau contenu de `dist/`.
 Couverture v1 : lignes exploitées par Transdev Rouen (TCAR).
 
 Conception : `docs/superpowers/specs/2026-12-08-astuce-live-design.md`.
+
+## APK Android
+
+L'APK (`android/`, généré par [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap)) ouvre le site déployé
+en plein écran : **le contenu se met à jour tout seul** à chaque `npm run deploy`.
+
+Il ne faut refaire l'APK que si la coquille change (nom, icône, couleurs, package) :
+
+1. Augmenter `appVersionCode`/`appVersionName` et le `?apk=` de `startUrl` dans `android/twa-manifest.json`.
+2. Mettre la même valeur dans `LATEST_APK.version` (`web/src/apkUpdate.js`) : les APK plus anciens
+   afficheront « Nouvelle version de l'appli disponible ».
+3. `cd android && bubblewrap update --skipVersionUpgrade && bubblewrap build --skipVersionUpgrade`
+   (mot de passe de la clé : `BUBBLEWRAP_KEYSTORE_PASSWORD` / `BUBBLEWRAP_KEY_PASSWORD`).
+   Sous Claude Code, préfixer par `env -u NoDefaultCurrentDirectoryInExePath`.
+4. Publier `android/app-release-signed.apk` sous le nom `astuce-live.apk` dans une GitHub Release, puis `npm run deploy`.
+
+La clé de signature n'est **pas** dans le dépôt : sans elle, impossible d'installer une nouvelle version
+par-dessus l'ancienne. `web/public/.well-known/assetlinks.json` contient son empreinte (barre d'adresse masquée).
